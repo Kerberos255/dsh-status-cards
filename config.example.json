@@ -2,5 +2,6 @@
   "schemaVersion": 1,
   "opencodeGoQuota": true,
   "deepseekBalance": true,
-  "quotaDisplayMode": "auto-hide"
+  "quotaDisplayMode": "auto-hide",
+  "weatherCachePath": ""
 }

@@ -18,7 +18,10 @@ export class ProviderCache {
     if (this.closed) return { state: 'unavailable', code: 'closed', data: null, stale: false, updatedAt: null };
     let entry = this.entries.get(key);
     if (entry) { this.entries.delete(key); this.entries.set(key, entry); }
-    if (entry?.result && (this.clock() - entry.at < ttl || entry.pending)) return structuredClone(entry.result);
+    if (entry?.result) {
+      if (this.clock() - entry.at < ttl) return structuredClone(entry.result);
+      if (entry.pending) { const cached = structuredClone(entry.result); cached.stale = true; return cached; }
+    }
     if (entry?.attempt) return structuredClone(await entry.attempt);
     if (!entry) {
       if (this.entries.size >= this.capacity) {

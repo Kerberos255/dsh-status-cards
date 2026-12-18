@@ -1,6 +1,15 @@
 {
   "name": "dsh-status-cards",
-  "version": "0.3.17",
+  "version": "0.3.18",
+  "engines": {
+    "node": ">=24",
+    "dsh": ">=0.3.0-rc.4"
+  },
+  "dshCompatibility": {
+    "testedRuntime": "0.3.0-rc.4",
+    "policy": "warn"
+  },
+  "private": true,
   "description": "统一查看运行状态，并在原有边缘卡片查看 OpenCode Go 额度和 DeepSeek 余额。",
   "type": "module",
   "main": "index.js",
@@ -16,18 +25,16 @@
     "client.js",
     "cordis.patch.yml",
     "README.md",
-    "README.en.md",
-    "SECURITY.md",
     "locale/",
     "config.example.json",
     "config.js",
     "plugin-settings/",
     "provider-cache.js",
     "quota.js",
-    "status-center.js",
     "deepseek-balance.js",
-    "discord-personal-status.js",
-    "feishu-personal-status.js"
+    "status-center.js",
+    "feishu-personal-status.js",
+    "discord-personal-status.js"
   ],
   "dsh": {
     "bundle": {
@@ -45,28 +52,12 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "4.0.5-alpha.1 || >=4.0.4 <5.0.0",
-    "@deepseek-ai/dsh-settings": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
+    "@deepseek-ai/dsh-settings": ">=0.3.0-rc.4",
     "@deepseek-ai/schemastery": "^3.18.1",
-    "@deepseek-ai/dsh-client-ui-primitives": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-client-ui-slots": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-client-connection": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1",
-    "@deepseek-ai/dsh-typert-protocol": "0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-alpha.1 || >=0.2.1"
-  },
-  "license": "MIT",
-  "keywords": [
-    "dsh-plugin",
-    "deepseek-harness"
-  ],
-  "engines": {
-    "node": ">=24",
-    "dsh": ">=0.2.0-rc.2"
-  },
-  "scripts": {
-    "test": "node --test tests/provider-cache.test.mjs tests/deepseek-balance.test.mjs tests/balance-display.test.mjs"
-  },
-  "dshCompatibility": {
-    "testedRuntime": "0.2.1-rc.2",
-    "policy": "warn"
+    "@deepseek-ai/dsh-client-ui-primitives": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-slots": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-connection": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-plugin-manager": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-typert-protocol": ">=0.3.0-rc.4"
   }
 }
