@@ -355,6 +355,21 @@ function PluginPanel({ scope, connection }) {
     const REFRESH_MS = 60 * 1000
     const USAGE_ROUTE = '/api/dsh-status-cards/opencode-go'
     const DEEPSEEK_ROUTE = '/api/dsh-status-cards/deepseek'
+    const responseError = status => status === 401 ? '登录状态已失效，请重新打开或刷新 DSH。'
+      : status === 403 ? '当前连接无权查看状态卡片。'
+        : `状态接口请求失败（HTTP ${status}）。`
+    const fetchFailure = error => {
+      if (error?.name === 'TimeoutError' || error?.name === 'AbortError') return '查询超时，请稍后再试。'
+      if (error instanceof TypeError) return '网络请求失败，请稍后重试。'
+      return error instanceof Error ? error.message : '额度暂不可用，请稍后再试。'
+    }
+    async function readStatusJson(response) {
+      const text = await response.text()
+      const trimmed = text.trim()
+      if (!trimmed) throw new Error(response.ok ? '状态接口返回了空响应，请稍后重试。' : responseError(response.status))
+      try { return JSON.parse(trimmed) }
+      catch { throw new Error(response.ok ? '状态接口返回了无法解析的数据，请稍后重试。' : responseError(response.status)) }
+    }
 
 
     const css = `
@@ -715,12 +730,12 @@ function PluginPanel({ scope, connection }) {
               inFlight = true; setState({ loading: true })
               try {
                 const response = await fetch(USAGE_ROUTE, { cache: 'no-store', signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(15000)]) })
-                const data = await response.json()
+                const data = await readStatusJson(response)
                 if (lifetime.signal.aborted) return
                 if (!response.ok || !data?.usage) throw new Error(data?.error || `HTTP ${response.status}`)
                 setState({ usage: data.usage, quotaStale: !!data.stale, loading: false, error: null })
               } catch (error) {
-                if (!lifetime.signal.aborted) setState({ usage: null, quotaStale: false, loading: false, error: error instanceof Error ? error.message : String(error) })
+                if (!lifetime.signal.aborted) setState({ usage: null, quotaStale: false, loading: false, error: fetchFailure(error) })
               } finally {
                 if (!lifetime.signal.aborted) lastFetch.current = Date.now()
                 inFlight = false
@@ -742,12 +757,12 @@ function PluginPanel({ scope, connection }) {
               setState({ balanceLoading: true })
               try {
                 const response = await fetch(DEEPSEEK_ROUTE, { cache: 'no-store', signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(40000)]) })
-                const data = await response.json()
+                const data = await readStatusJson(response)
                 if (lifetime.signal.aborted) return
                 if (!response.ok || !Array.isArray(data?.balances)) throw new Error(data?.error || '余额暂不可用')
                 setState({ balance: data, balanceStale: !!data.stale, balanceLoading: false, balanceError: null })
               } catch (error) {
-                if (!lifetime.signal.aborted) setState({ balance: null, balanceStale: false, balanceLoading: false, balanceError: error instanceof Error ? error.message : '余额暂不可用' })
+                if (!lifetime.signal.aborted) setState({ balance: null, balanceStale: false, balanceLoading: false, balanceError: fetchFailure(error) })
               } finally {
                 if (!lifetime.signal.aborted) lastBalanceFetch.current = Date.now()
                 inFlight = false
